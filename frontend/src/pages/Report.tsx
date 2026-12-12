@@ -280,6 +280,12 @@ const Report: React.FC = () => {
               </button>
               <h1 className="page-title">Security Report</h1>
             </div>
+            <button
+              onClick={() => navigate(`/scan/${report.scan_id}`)}
+              className="btn btn-sm btn-outline"
+            >
+              View Scan
+            </button>
           </div>
 
           <div className="card report-card">

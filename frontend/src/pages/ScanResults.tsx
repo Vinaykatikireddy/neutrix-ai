@@ -178,9 +178,17 @@ const ScanResults: React.FC = () => {
                                     <h3 className="section-heading">AI Analysis Status</h3>
                                     <div>
                                         {scan.report || scan.report_id ? (
-                                            <span className="badge badge-success badge-lg">
-                                                Analysis Complete
-                                            </span>
+                                            <div className="ai-pending-row">
+                                                <span className="badge badge-success badge-lg">
+                                                    Analysis Complete
+                                                </span>
+                                                <button
+                                                    onClick={() => navigate(`/report/${scan.report_id || scan.report?.id}`)}
+                                                    className="btn btn-primary btn-sm"
+                                                >
+                                                    Check Report
+                                                </button>
+                                            </div>
                                         ) : (
                                             <div className="ai-pending-row">
                                                 <span className="status-note">
