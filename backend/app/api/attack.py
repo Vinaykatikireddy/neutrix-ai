@@ -6,6 +6,7 @@ from models import base
 from schemas import scan as scan_schemas
 from services.attack_engine import AttackEngine
 from services.ai_agent import AIAgentRunner
+from services.lab_completion import mark_lab_completed_for_scan
 from core import security
 from typing import Dict, Any
 from datetime import datetime, timezone
@@ -75,7 +76,10 @@ def run_attack_simulation(
         )
 
         # Update scan status to completed
-        update_scan_status(db, scan.id, "completed")
+        completed_scan = update_scan_status(db, scan.id, "completed")
+
+        # A finished assessment counts as completing the lab for this user.
+        mark_lab_completed_for_scan(db, completed_scan)
 
         # Return the scan record with updated status
         updated_scan = db.query(base.Scan).filter(base.Scan.id == scan.id).first()
