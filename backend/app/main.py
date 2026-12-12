@@ -49,6 +49,12 @@ async def root():
 async def health_check():
     return {"status": "healthy"}
 
+@app.get("/health/db")
+def database_health(db: Session = Depends(get_db)):
+    return {
+        "database_connected": True,
+        "lab_count": db.query(base.Lab).count()
+    }
 
 if __name__ == "__main__":
     import uvicorn
