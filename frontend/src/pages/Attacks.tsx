@@ -67,6 +67,7 @@ const Attacks: React.FC = () => {
   const [promptInput, setPromptInput] = useState('');
   const [interacting, setInteracting] = useState(false);
   const [generatingReport, setGeneratingReport] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [showLeaveWarning, setShowLeaveWarning] = useState(false);
 
   const pollRef = useRef<number | null>(null);
@@ -258,6 +259,19 @@ const Attacks: React.FC = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 360);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const startAIScan = async (focus?: string) => {
     setStarting(true);
@@ -687,6 +701,20 @@ const Attacks: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          className="scroll-top-btn"
+          aria-label="Scroll to top to view the report"
+          title="Back to top"
+        >
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 15l7-7 7 7" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 };
