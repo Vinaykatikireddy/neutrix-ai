@@ -10,6 +10,11 @@ from models import base
 
 logger = logging.getLogger(__name__)
 
+# Maximum response-body characters persisted in a log row and returned to the
+# agent/frontend per request. The previous 800-char cap cut HTML documents off
+# mid-markup, so the agent and the trace view only ever saw a fragment.
+MAX_BODY_CHARS = 50_000
+
 
 class ReconService:
     """Bounded, same-origin reconnaissance and scoped HTTP execution for registered labs."""
@@ -145,7 +150,7 @@ class ReconService:
                 timeout=self.timeout,
                 allow_redirects=False,
             )
-            body_excerpt = resp.text[:800] if resp.text else ""
+            body_excerpt = resp.text[:MAX_BODY_CHARS] if resp.text else ""
             req_summary = f"{method_upper} {resp.url}"
             if data:
                 req_summary += f" | body={data}"
