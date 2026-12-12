@@ -28,11 +28,6 @@ if not SECRET_KEY:
     )
 JWT_ALGORITHM = "HS256"
 
-# How long an issued access token (user session) stays valid.
-# Override with ACCESS_TOKEN_EXPIRE_MINUTES in the environment.
-ACCESS_TOKEN_EXPIRE_MINUTES = int(
-    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 8))
-)
 
 
 def get_password_hash(password: str) -> str:
@@ -45,7 +40,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = datetime.now(timezone.utc) + timedelta(minutes=60)
     to_encode.update({"exp": expire, "jti": str(uuid.uuid4())})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=JWT_ALGORITHM)
     return encoded_jwt
@@ -79,7 +74,7 @@ def revoke_token(db: Session, token: str) -> None:
         datetime.fromtimestamp(exp, tz=timezone.utc)
         if exp is not None
         else datetime.now(timezone.utc)
-        + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        + timedelta(minutes=60)
     )
 
     if not is_token_revoked(db, token_id):
